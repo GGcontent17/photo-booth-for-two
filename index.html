@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Our Little Booth — Mikaela Jae Lagumbay</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Special+Elite&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff0f5;--ink:#542b3c;--paper:#fffafd;--rose:#e99ab1;--mute:#9a6f80}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -59,6 +59,24 @@ canvas#strip{width:min(88vw,360px);height:auto;border-radius:4px;box-shadow:0 18
 .pose-cell.pose-ref.has-photo::after{content:'their pose';position:absolute;right:8px;bottom:7px;padding:4px 7px;border-radius:20px;background:rgba(18,16,15,.66);color:white;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
 #booth .cam{display:none}
 #booth .dots{margin-top:0}
+
+/* Vintage ticket-booth finish */
+:root{--bg:#e8ddcc;--ink:#49352c;--paper:#f7efdf;--rose:#a65e5d;--mute:#806e5c}
+body{background-color:var(--bg);background-image:radial-gradient(rgba(104,75,53,.10) .7px,transparent .8px),repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0,rgba(255,255,255,.12) 1px,transparent 1px,transparent 5px);background-size:8px 8px,100% 6px}
+.eyebrow{font-family:'Special Elite',serif;letter-spacing:.14em;color:#80634c}
+h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;letter-spacing:.015em;color:#49352c}
+button,.btn{border-radius:5px;background:#873f48;color:#fff8eb;border:1px solid #60393a;box-shadow:0 3px 0 #60393a,0 8px 18px rgba(68,45,35,.16)}
+button.ghost{background:var(--paper);color:#573c35;border:1px solid #8b6a54;box-shadow:0 3px 0 #b39a7b}
+#home .star{filter:sepia(.25)}
+.song-control{border-radius:5px;border:1px solid #a88a68;background:#f4ead7;box-shadow:inset 0 0 0 3px rgba(168,138,104,.12);font-family:'Special Elite',serif}
+#ytPlayer{width:min(88vw,320px);height:200px;min-height:200px;aspect-ratio:auto;background:#211b18;border:3px solid #6f5542;border-radius:3px}
+#ytPlayer iframe{width:100%;height:100%;border:0}
+.pose-paper{background:#f7efdf;border:1px dashed #9b7d60;border-radius:4px;box-shadow:0 10px 28px rgba(62,45,34,.16);clip-path:none}
+.pose-row{border-color:#8b725e;background:#211b18}
+.pose-cell{background:#211b18}
+canvas#strip{background:#f3e8d2;border:1px solid #826348;border-radius:3px;box-shadow:0 18px 50px rgba(54,39,29,.24);outline:5px solid #e8ddcc}
+#done .eyebrow{font-family:'Special Elite',serif}
+
 </style>
 </head>
 <body>
@@ -82,13 +100,13 @@ canvas#strip{width:min(88vw,360px);height:auto;border-radius:4px;box-shadow:0 18
 
 <section class="screen" id="booth">
   <div class="eyebrow" id="boothTitle">your half</div>
-  <p class="pose-hint" id="poseHint">Match their pose, then make it your own. Play the song from 4:00 before you start.</p>
-  <div class="song-control"><div>Harry Styles · Coming Up Roses (Live from Funkhaus)</div><div id="ytPlayer"></div><button id="playSongBtn" type="button">Play song from 4:00</button><span class="song-status" id="songStatus">Tap play on each device to start the song.</span></div>
+  <p class="pose-hint" id="poseHint">Match their pose in each frame, then make it your own.</p>
+  <div class="song-control"><div>OUR LITTLE BOOTH · ADMIT TWO</div><div id="ytPlayer"></div><span class="song-status" id="songStatus">The video starts at 4:00 when you tap Start (4 shots).</span></div>
+  <button id="shootBtn">Start (4 shots)</button>
+  <div class="err" id="camErr"></div>
   <div class="pose-paper"><div class="pose-strip" id="poseStrip"></div></div>
   <div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><div class="count" id="count"></div><div class="flash" id="flash"></div></div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
-  <button id="shootBtn">Start (4 shots)</button>
-  <div class="err" id="camErr"></div>
 </section>
 
 <section class="screen" id="review">
@@ -190,12 +208,10 @@ function grab(){
   x.setTransform(1,0,0,1,0,0); x.putImageData(d,0,0);
   return c.toDataURL('image/jpeg',.72);
 }
-$('playSongBtn').onclick = ()=>{
-  if(!ytReady||!ytPlayer){$('songStatus').textContent='Song player is loading — try again in a moment.';return}
-  ytPlayer.seekTo(240,true);ytPlayer.playVideo();$('songStatus').textContent='Playing from 4:00. Start the four photos when you’re ready.';
-};
 $('shootBtn').onclick = async ()=>{
+  if(!ytReady||!ytPlayer){$('songStatus').textContent='The video is still loading. Wait a moment, then tap Start again.';return}
   $('shootBtn').disabled=true; shots=[];
+  ytPlayer.seekTo(240,true);ytPlayer.playVideo();$('songStatus').textContent='Playing from 4:00 — your four photos are starting.';
   const cam=$('cam'), video=$('vid');
   for(let i=0;i<4;i++){
     const ownCell=$('ownPose'+i);
@@ -243,14 +259,25 @@ function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);
 async function showStrip(s){
   clearInterval(poll); show('done');
   const A=await Promise.all(s.a.map(p=>load(p.img))), B=await Promise.all(s.b.map(p=>load(p.img)));
-  const pad=44, gap=14, foot=96, cw=pad*2+W*2, ch=pad+4*H+3*gap+foot;
+  const pad=44, head=116, gap=14, foot=156, cw=pad*2+W*2, ch=pad+head+4*H+3*gap+foot;
   const c=$('strip'); c.width=cw; c.height=ch; const x=c.getContext('2d');
-  x.fillStyle='#FBF6F0'; x.fillRect(0,0,cw,ch);
-  for(let i=0;i<4;i++){const y=pad+i*(H+gap); if(A[i])x.drawImage(A[i],pad,y,W,H); if(B[i])x.drawImage(B[i],pad+W,y,W,H)}
-  x.fillStyle='#141010'; x.font='64px Anton, Impact, sans-serif'; x.textBaseline='middle';
-  x.fillText('Hubby & Wifey — our little moments, kept forever.',pad,ch-foot/2-4);
-  x.fillStyle='#8a7470'; x.font='22px Inter, sans-serif';
-  x.fillText(new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),pad,ch-18);
+  x.fillStyle='#f2e6cf'; x.fillRect(0,0,cw,ch);
+  x.strokeStyle='#927253';x.lineWidth=4;x.strokeRect(12,12,cw-24,ch-24);
+  for(let y=30;y<ch-20;y+=38){for(const hx of [23,cw-23]){x.beginPath();x.arc(hx,y,4,0,Math.PI*2);x.fillStyle='#d9c7aa';x.fill()}}
+  x.textAlign='center';x.textBaseline='middle';
+  x.fillStyle='#7a443f';x.font='26px "Special Elite", Georgia, serif';x.fillText('OUR LITTLE BOOTH',cw/2,pad+24);
+  x.fillStyle='#82674e';x.font='16px "Special Elite", Georgia, serif';x.fillText('ADMIT TWO  ·  FOUR LITTLE FRAMES',cw/2,pad+63);
+  for(let i=0;i<4;i++){
+    const y=pad+head+i*(H+gap);
+    x.save();x.filter='sepia(0.18) grayscale(0.82) contrast(1.05)';
+    if(A[i])x.drawImage(A[i],pad,y,W,H);
+    if(B[i])x.drawImage(B[i],pad+W,y,W,H);
+    x.restore();
+    x.strokeStyle='#7f6a56';x.lineWidth=2;x.strokeRect(pad,y,W*2,H);
+  }
+  x.fillStyle='#49352c';x.font='34px Georgia, serif';x.fillText('Hubby & Wifey — our little moments, kept forever.',cw/2,ch-foot/2-10);
+  x.fillStyle='#806e5c';x.font='17px "Special Elite", Georgia, serif';
+  x.fillText(new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),cw/2,ch-35);
 }
 $('dlBtn').onclick = ()=>{const a=document.createElement('a');a.download='our-photo-strip.png';a.href=$('strip').toDataURL('image/png');a.click()};
 $('againBtn').onclick = ()=>{location.href=location.pathname};
