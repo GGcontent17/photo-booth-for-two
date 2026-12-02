@@ -248,7 +248,7 @@ async function showStrip(s){
   x.fillStyle='#FBF6F0'; x.fillRect(0,0,cw,ch);
   for(let i=0;i<4;i++){const y=pad+i*(H+gap); if(A[i])x.drawImage(A[i],pad,y,W,H); if(B[i])x.drawImage(B[i],pad+W,y,W,H)}
   x.fillStyle='#141010'; x.font='64px Anton, Impact, sans-serif'; x.textBaseline='middle';
-  x.fillText('US, ACROSS THE DISTANCE',pad,ch-foot/2-4);
+  x.fillText('Hubby & Wifey — our little moments, kept forever.',pad,ch-foot/2-4);
   x.fillStyle='#8a7470'; x.font='22px Inter, sans-serif';
   x.fillText(new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),pad,ch-18);
 }
