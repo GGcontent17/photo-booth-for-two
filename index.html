@@ -211,7 +211,7 @@ function grab(){
 $('shootBtn').onclick = async ()=>{
   if(!ytReady||!ytPlayer){$('songStatus').textContent='The video is still loading. Wait a moment, then tap Start again.';return}
   $('shootBtn').disabled=true; shots=[];
-  ytPlayer.seekTo(242,true);ytPlayer.playVideo();$('songStatus').textContent='Playing from 4:02 — your four photos are starting.';
+  ytPlayer.loadVideoById({videoId:'_d4IBVGidkk',startSeconds:242});$('songStatus').textContent='Playing from 4:02 — your four photos are starting.';
   const cam=$('cam'), video=$('vid');
   for(let i=0;i<4;i++){
     const ownCell=$('ownPose'+i);
