@@ -101,7 +101,7 @@ canvas#strip{background:#f3e8d2;border:1px solid #826348;border-radius:3px;box-s
 <section class="screen" id="booth">
   <div class="eyebrow" id="boothTitle">your half</div>
   <p class="pose-hint" id="poseHint">Match their pose in each frame, then make it your own.</p>
-  <div class="song-control"><div>OUR LITTLE BOOTH · ADMIT TWO</div><div id="ytPlayer"></div><span class="song-status" id="songStatus">The video starts at 4:00 when you tap Start (4 shots).</span></div>
+  <div class="song-control"><div>OUR LITTLE BOOTH · ADMIT TWO</div><div id="ytPlayer"></div><span class="song-status" id="songStatus">The video starts at 4:02 when you tap Start (4 shots).</span></div>
   <button id="shootBtn">Start (4 shots)</button>
   <div class="err" id="camErr"></div>
   <div class="pose-paper"><div class="pose-strip" id="poseStrip"></div></div>
@@ -144,7 +144,7 @@ let booth = new URLSearchParams(location.search).get('b');
 let mySide = 'a', shots = [], partnerShots = [], stream = null, poll = null;
 let ytPlayer = null, ytReady = false;
 window.onYouTubeIframeAPIReady = function(){
-  ytPlayer = new YT.Player('ytPlayer',{height:'200',width:'320',videoId:'_d4IBVGidkk',playerVars:{playsinline:1,rel:0,start:240},events:{onReady:()=>{ytReady=true;}}});
+  ytPlayer = new YT.Player('ytPlayer',{height:'200',width:'320',videoId:'_d4IBVGidkk',playerVars:{playsinline:1,rel:0,start:242},events:{onReady:()=>{ytReady=true;}}});
 };
 
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));$(id).classList.add('show')}
@@ -211,7 +211,7 @@ function grab(){
 $('shootBtn').onclick = async ()=>{
   if(!ytReady||!ytPlayer){$('songStatus').textContent='The video is still loading. Wait a moment, then tap Start again.';return}
   $('shootBtn').disabled=true; shots=[];
-  ytPlayer.seekTo(240,true);ytPlayer.playVideo();$('songStatus').textContent='Playing from 4:00 — your four photos are starting.';
+  ytPlayer.seekTo(242,true);ytPlayer.playVideo();$('songStatus').textContent='Playing from 4:02 — your four photos are starting.';
   const cam=$('cam'), video=$('vid');
   for(let i=0;i<4;i++){
     const ownCell=$('ownPose'+i);
