@@ -40,10 +40,11 @@ canvas#strip{width:min(88vw,360px);height:auto;border-radius:4px;box-shadow:0 18
 .pose-strip{display:grid;gap:10px}
 .pose-row{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:2/1;background:#151311;border:1px solid #bcb5ac;overflow:hidden}
 .pose-cell{position:relative;min-width:0;min-height:0;background:#151311;overflow:hidden}
-.pose-cell img,.pose-cell video{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.pose-cell img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.pose-cell video{display:block;width:100%;height:100%;object-fit:contain;background:#151311;filter:grayscale(1) contrast(1.05)}
 .pose-cell .cam{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-width:none;border-radius:0;box-shadow:none}
 .pose-cell .count{font-size:clamp(48px,15vw,100px)}
-.pose-cell.pose-ref::after{content:'their pose';position:absolute;right:8px;bottom:7px;padding:4px 7px;border-radius:20px;background:rgba(18,16,15,.66);color:white;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.pose-cell.pose-ref.has-photo::after{content:'their pose';position:absolute;right:8px;bottom:7px;padding:4px 7px;border-radius:20px;background:rgba(18,16,15,.66);color:white;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
 #booth .cam{display:none}
 #booth .dots{margin-top:0}
 </style>
@@ -149,7 +150,7 @@ async function openBooth(){
   $('poseStrip').innerHTML=Array.from({length:4},(_,i)=>{
     const ownFirst=mySide==='a';
     const own=`<div class="pose-cell pose-own" id="ownPose${i}"></div>`;
-    const ref=partnerShots[i]?'<div class="pose-cell pose-ref"><img src="'+partnerShots[i]+'" alt="Their pose for photo '+(i+1)+'"></div>':'<div class="pose-cell pose-ref"></div>';
+    const ref=partnerShots[i]?'<div class="pose-cell pose-ref has-photo"><img src="'+partnerShots[i]+'" alt="Their pose for photo '+(i+1)+'"></div>':'<div class="pose-cell pose-ref empty"></div>';
     return '<div class="pose-row">'+(ownFirst?own+ref:ref+own)+'</div>';
   }).join('');
   try{
@@ -194,8 +195,10 @@ $('sendBtn').onclick = async ()=>{
   $('sendBtn').disabled=true; $('sendErr').textContent='';
   try{
     const rows = shots.map((img,idx)=>({booth,side:mySide,idx,img}));
-    const r = await fetch(`${SUPA_URL}/rest/v1/booth_photos`,{method:'POST',headers:hdr({Prefer:'return=minimal'}),body:JSON.stringify(rows)});
-    if(!r.ok) throw new Error();
+    for(const row of rows){
+      const r = await fetch(`${SUPA_URL}/rest/v1/booth_photos?on_conflict=booth,side,idx`,{method:'POST',headers:hdr({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([row])});
+      if(!r.ok) throw new Error('photo upload failed');
+    }
     sessionStorage.setItem('side_'+booth,mySide);
     if(mySide==='b') showStrip(sides(await getPhotos())); else showWait();
   }catch(e){$('sendErr').textContent='Could not send. Try again.';$('sendBtn').disabled=false}
