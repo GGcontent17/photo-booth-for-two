@@ -43,6 +43,9 @@ canvas#strip{width:min(88vw,360px);height:auto;border-radius:4px;box-shadow:0 18
 .note{font-size:12px;color:var(--mute);max-width:320px;line-height:1.5}
 .err{color:#b03030;font-size:13px;max-width:320px}
 .pose-hint{max-width:320px;color:var(--mute);font-size:13px;line-height:1.45}
+.song-control{display:grid;gap:7px;width:min(88vw,330px);text-align:left;background:rgba(255,255,255,.65);border:1px solid rgba(233,154,177,.6);border-radius:16px;padding:12px 14px;color:var(--ink);font-size:13px}
+.song-control input{width:100%;font:inherit;font-size:12px}
+.song-status{font-size:11px;color:var(--mute);min-height:1em}
 .pose-paper{width:min(94vw,540px);padding:14px 12px 18px;background:var(--paper);border-radius:18px;box-shadow:0 12px 34px rgba(27,21,15,.14);clip-path:polygon(2% 0,98% 0,100% 3%,99% 8%,100% 13%,99% 19%,100% 25%,99% 31%,100% 37%,99% 43%,100% 50%,99% 57%,100% 64%,99% 70%,100% 77%,99% 84%,100% 91%,98% 100%,2% 100%,0 96%,1% 90%,0 83%,1% 76%,0 69%,1% 62%,0 55%,1% 48%,0 41%,1% 34%,0 27%,1% 20%,0 13%,1% 6%)}
 .pose-strip{display:grid;gap:10px}
 .pose-row{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:2/1;background:#151311;border:1px solid #bcb5ac;overflow:hidden}
@@ -63,6 +66,7 @@ canvas#strip{width:min(88vw,360px);height:auto;border-radius:4px;box-shadow:0 18
   <div class="eyebrow">♥ four poses · one little love story</div>
   <h1>Our Little<br>Booth</h1>
   <p class="sub">A little photo booth for us cubby. Take four pictures each and bring your two halves together.</p>
+  <div class="song-control"><label for="homeSong">Choose your song · starts at 4:00</label><input id="homeSong" type="file" accept="audio/*,.mp3"><span class="song-status" id="homeSongStatus">Optional — choose the same audio file on both devices.</span></div>
   <button id="startBtn">Start our booth ♥</button>
   <div class="err" id="cfgErr"></div>
 </section>
@@ -72,6 +76,7 @@ canvas#strip{width:min(88vw,360px);height:auto;border-radius:4px;box-shadow:0 18
   <div class="eyebrow">other half</div>
   <h1>Your half<br>is waiting</h1>
   <p class="sub">They already took theirs. Four quick shots, black and white, and the strip is yours.</p>
+  <div class="song-control"><label for="joinSong">Choose your song · starts at 4:00</label><input id="joinSong" type="file" accept="audio/*,.mp3"><span class="song-status" id="joinSongStatus">Optional — choose the same audio file on both devices.</span></div>
   <button id="joinBtn">Take my half</button>
 </section>
 
@@ -84,6 +89,7 @@ canvas#strip{width:min(88vw,360px);height:auto;border-radius:4px;box-shadow:0 18
   <button id="shootBtn">Start (4 shots)</button>
   <div class="err" id="camErr"></div>
 </section>
+<audio id="song" preload="metadata"></audio>
 
 <section class="screen" id="review">
   <div class="eyebrow">your half</div>
@@ -117,7 +123,19 @@ const SUPA_KEY = 'sb_publishable_e16vMAC5-ZG8L3hVyDshqA_JQ_QUkzN';
 const $ = id => document.getElementById(id);
 const W = 480, H = 660;
 let booth = new URLSearchParams(location.search).get('b');
-let mySide = 'a', shots = [], partnerShots = [], stream = null, poll = null;
+let mySide = 'a', shots = [], partnerShots = [], stream = null, poll = null, songObjectUrl = null;
+const song = $('song');
+function chooseSong(input,statusId){
+  const file=input.files&&input.files[0];
+  if(!file)return;
+  if(songObjectUrl)URL.revokeObjectURL(songObjectUrl);
+  songObjectUrl=URL.createObjectURL(file);song.src=songObjectUrl;song.load();
+  const status=$(statusId);
+  status.textContent='Song ready — it will start at 4:00 when you begin.';
+  song.addEventListener('loadedmetadata',()=>{song.currentTime=Math.min(240,Math.max(0,song.duration-1))},{once:true});
+}
+$('homeSong').addEventListener('change',e=>chooseSong(e.currentTarget,'homeSongStatus'));
+$('joinSong').addEventListener('change',e=>chooseSong(e.currentTarget,'joinSongStatus'));
 
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));$(id).classList.add('show')}
 function hdr(extra){return Object.assign({apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},extra||{})}
@@ -182,6 +200,7 @@ function grab(){
 }
 $('shootBtn').onclick = async ()=>{
   $('shootBtn').disabled=true; shots=[];
+  if(song.src){try{song.currentTime=240;song.play().catch(()=>{})}catch(e){}}
   const cam=$('cam'), video=$('vid');
   for(let i=0;i<4;i++){
     const ownCell=$('ownPose'+i);
@@ -197,6 +216,7 @@ $('shootBtn').onclick = async ()=>{
     await wait(700);
   }
   cam.style.visibility='visible'; cam.style.display='none'; $('booth').appendChild(cam);
+  song.pause();
   stream&&stream.getTracks().forEach(t=>t.stop());
   $('thumbs').innerHTML = shots.map(s=>`<img src="${s}">`).join('');
   show('review');
