@@ -182,7 +182,7 @@ $('shootBtn').onclick = async ()=>{
     $('count').textContent=''; $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
     const shot=grab(); shots.push(shot); setDots(i+1);
     const still=document.createElement('img'); still.src=shot; still.alt='Your pose for photo '+(i+1);
-    $('ownPose'+i).innerHTML=''; $('ownPose'+i).appendChild(still);
+    const ownCell=$('ownPose'+i); cam.remove(); ownCell.appendChild(still);
     await wait(700);
   }
   cam.style.display='none'; $('booth').appendChild(cam);
