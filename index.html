@@ -175,17 +175,21 @@ function grab(){
 }
 $('shootBtn').onclick = async ()=>{
   $('shootBtn').disabled=true; shots=[];
-  const cam=$('cam');
+  const cam=$('cam'), video=$('vid');
   for(let i=0;i<4;i++){
-    $('ownPose'+i).appendChild(cam); cam.style.display='block';
+    const ownCell=$('ownPose'+i);
+    ownCell.appendChild(cam);
+    cam.style.display='block'; cam.style.visibility='visible';
+    try{if(video.paused) await video.play()}catch(e){}
+    await wait(300);
     for(let n=3;n>=1;n--){$('count').textContent=n;await wait(900)}
     $('count').textContent=''; $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
     const shot=grab(); shots.push(shot); setDots(i+1);
     const still=document.createElement('img'); still.src=shot; still.alt='Your pose for photo '+(i+1);
-    const ownCell=$('ownPose'+i); cam.remove(); ownCell.appendChild(still);
+    ownCell.appendChild(still); cam.style.visibility='hidden';
     await wait(700);
   }
-  cam.style.display='none'; $('booth').appendChild(cam);
+  cam.style.visibility='visible'; cam.style.display='none'; $('booth').appendChild(cam);
   stream&&stream.getTracks().forEach(t=>t.stop());
   $('thumbs').innerHTML = shots.map(s=>`<img src="${s}">`).join('');
   show('review');
