@@ -97,7 +97,7 @@ canvas#strip{background:#f3e8d2;border:1px solid #826348;border-radius:3px;box-s
 <section class="screen" id="booth">
   <div class="eyebrow" id="boothTitle">your half</div>
   <p class="pose-hint" id="poseHint">Match their pose in each frame, then make it your own.</p>
-  <div class="song-control"><div>OUR LITTLE BOOTH · ADMIT TWO</div><div class="music-note">♬</div><span class="song-status" id="songStatus">Your music starts when the photos begin.</span></div>
+  <div class="song-control"><div>OUR LITTLE BOOTH · ADMIT TWO</div><div class="music-note">♬</div><span class="song-status" id="songStatus">Your music starts at 4:01 when photos begin.</span></div>
   <button id="shootBtn">Start (4 shots)</button>
   <div class="err" id="camErr"></div>
   <div class="pose-paper"><div class="pose-strip" id="poseStrip"></div></div>
@@ -204,7 +204,7 @@ function grab(){
 }
 $('shootBtn').onclick = async ()=>{
   $('shootBtn').disabled=true; shots=[];
-  try{boothMusic.currentTime=0;const p=boothMusic.play();if(p)p.catch(()=>{$('songStatus').textContent='Music could not start; check your device volume.'});$('songStatus').textContent='Music playing — your four photos are starting.'}catch(e){$('songStatus').textContent='Music could not start; check your device volume.'}
+  try{boothMusic.currentTime=241;const p=boothMusic.play();if(p)p.catch(()=>{$('songStatus').textContent='Music could not start; check your device volume.'});$('songStatus').textContent='Music playing from 4:01 — your four photos are starting.'}catch(e){$('songStatus').textContent='Music could not start; check your device volume.'}
   const cam=$('cam'), video=$('vid');
   for(let i=0;i<4;i++){
     const ownCell=$('ownPose'+i);
